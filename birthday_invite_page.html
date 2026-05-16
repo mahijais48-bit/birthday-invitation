@@ -1,0 +1,472 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Nunito:wght@400;600;700&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body-equiv { display: block; }
+
+  #invite-root {
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #2b0e4f 0%, #16213e 50%, #226688 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #canvas-bg {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 24px;
+    padding: 2.5rem 2rem;
+    max-width: 500px;
+    width: 100%;
+    position: relative;
+    z-index: 2;
+    backdrop-filter: blur(10px);
+    text-align: center;
+  }
+
+  .emoji-big { font-size: 3.5rem; display: block; margin-bottom: 0.5rem; }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    color: #ffd700;
+    margin-bottom: 0.25rem;
+    text-shadow: 0 0 20px rgba(255,215,0,0.4);
+  }
+
+  .tagline {
+    color: rgba(255,255,255,0.6);
+    font-size: 0.95rem;
+    margin-bottom: 1.8rem;
+  }
+
+  .greeting {
+    font-size: 1.1rem;
+    color: #fff;
+    margin-bottom: 1.5rem;
+    min-height: 1.5rem;
+    font-weight: 600;
+  }
+
+  .details-box {
+    background: rgba(255,215,0,0.08);
+    border: 1px solid rgba(255,215,0,0.2);
+    border-radius: 16px;
+    padding: 1.2rem 1.5rem;
+    margin-bottom: 1.5rem;
+    text-align: left;
+  }
+
+  .detail-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.45rem 0;
+    color: rgba(255,255,255,0.85);
+    font-size: 0.95rem;
+  }
+
+  .detail-row .icon { font-size: 1.2rem; width: 1.4rem; text-align: center; }
+  .detail-row strong { color: #ffd700; }
+
+  .countdown-box {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
+    margin-bottom: 1.8rem;
+  }
+
+  .cd-unit {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    padding: 0.6rem 1rem;
+    min-width: 64px;
+  }
+
+  .cd-num {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #ffd700;
+    display: block;
+    line-height: 1;
+  }
+
+  .cd-label {
+    font-size: 0.65rem;
+    color: rgba(255,255,255,0.5);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .input-group {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .input-group input {
+    flex: 1;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 12px;
+    padding: 0.65rem 1rem;
+    color: #fff;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+  }
+
+  .input-group input::placeholder { color: rgba(255,255,255,0.35); }
+  .input-group input:focus { border-color: #ffd700; }
+
+  .btn-confirm {
+    background: linear-gradient(135deg, #ffd700, #ffaa00);
+    color: #1a0a2e;
+    border: none;
+    border-radius: 12px;
+    padding: 0.65rem 1.3rem;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn-confirm:hover { transform: scale(1.05); box-shadow: 0 4px 20px rgba(255,215,0,0.4); }
+  .btn-confirm:active { transform: scale(0.97); }
+
+  .status-msg {
+    font-size: 0.9rem;
+    min-height: 1.2rem;
+    color: #7effa0;
+    margin-bottom: 1rem;
+    font-weight: 600;
+  }
+
+  .guest-list-box {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 1rem;
+    text-align: left;
+    margin-bottom: 1.5rem;
+    display: none;
+  }
+
+  .guest-list-title {
+    color: rgba(255,255,255,0.5);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.6rem;
+  }
+
+  .guest-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0;
+    color: rgba(255,255,255,0.8);
+    font-size: 0.9rem;
+    animation: fadeSlide 0.4s ease;
+  }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .guest-dot { width: 8px; height: 8px; border-radius: 50%; background: #7effa0; flex-shrink: 0; }
+
+  .footer-note {
+    color: rgba(255,255,255,0.3);
+    font-size: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  .sparkle {
+    position: absolute;
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: #ffd700;
+    animation: twinkle 2s infinite;
+    z-index: 1;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.1; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.3); }
+  }
+
+  .confetti-piece {
+    position: absolute;
+    width: 8px; height: 8px;
+    border-radius: 2px;
+    z-index: 3;
+    pointer-events: none;
+    animation: confettiFall linear forwards;
+  }
+
+  @keyframes confettiFall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(500px) rotate(720deg); opacity: 0; }
+  }
+</style>
+
+<div id="invite-root">
+  <canvas id="canvas-bg"></canvas>
+
+  <div class="card" id="main-card">
+    <span class="emoji-big">🎂</span>
+    <h1>You're Invited!</h1>
+    <p class="tagline">Come celebrate with me</p>
+
+    <p class="greeting" id="greeting-text">Welcome, Guest! 🎉</p>
+
+    <div class="details-box" id="party-details">
+      <div class="detail-row"><span class="icon">👤</span> Host: <strong id="host-name">Loading...</strong></div>
+      <div class="detail-row"><span class="icon">📅</span> Date: <strong id="party-date">Loading...</strong></div>
+      <div class="detail-row"><span class="icon">⏰</span> Time: <strong id="party-time">Loading...</strong></div>
+      <div class="detail-row"><span class="icon">📍</span> Venue: <strong id="party-venue">Loading...</strong></div>
+    </div>
+
+    <div class="countdown-box">
+      <div class="cd-unit"><span class="cd-num" id="cd-days">00</span><span class="cd-label">Days</span></div>
+      <div class="cd-unit"><span class="cd-num" id="cd-hours">00</span><span class="cd-label">Hours</span></div>
+      <div class="cd-unit"><span class="cd-num" id="cd-mins">00</span><span class="cd-label">Mins</span></div>
+      <div class="cd-unit"><span class="cd-num" id="cd-secs">00</span><span class="cd-label">Secs</span></div>
+    </div>
+
+    <div class="input-group">
+      <input type="text" id="name-input" placeholder="Apna naam likho..." />
+      <button class="btn-confirm" onclick="handleRSVP()">✅ Aaungi!</button>
+    </div>
+
+    <p class="status-msg" id="status-msg"></p>
+
+    <div class="guest-list-box" id="guest-list-box">
+      <p class="guest-list-title">🎊 Log jo aa rahe hain</p>
+      <div id="guest-list"></div>
+    </div>
+
+    <p class="footer-note">17 May 2026</p>
+  </div>
+</div>
+
+<script>
+
+const party = {
+  host: "mahima",
+  date: "17 May 2026",
+  time: "5:00 PM",
+  venue: "room no 5 ,natraj apartment near ganesh mandir ,pada no.4 road no 22,lokmanya nagar ,Thane west , Maharashtra,india,south asia,earth planet,milky way universe,The Local Group,Virgo Supercluster.",
+  targetDate: new Date("2026-05-17T19:00:00")
+};
+
+
+let hasConfirmed = false;
+const guestList = [];
+let countdownTimer = null;
+
+
+function fillPartyDetails() {
+  document.getElementById("host-name").innerText = party.host;
+  document.getElementById("party-date").innerText = party.date;
+  document.getElementById("party-time").innerText = party.time;
+  document.getElementById("party-venue").innerText = party.venue;
+}
+
+
+function loadGuestFromURL() {
+  const params = new URLSearchParams(window.location.search);
+  const name = params.get("name");
+  if (name) {
+    document.getElementById("greeting-text").innerText = `Hey ${name}! Tumhara intezaar rahega 🎉`;
+  }
+}
+
+
+const startCountdown = (targetDate) => {
+  const update = () => {
+    const now = new Date();
+    const diff = targetDate - now;
+
+    if (diff <= 0) {
+      document.getElementById("cd-days").innerText = "00";
+      document.getElementById("cd-hours").innerText = "00";
+      document.getElementById("cd-mins").innerText = "00";
+      document.getElementById("cd-secs").innerText = "00";
+      clearInterval(countdownTimer);
+      return;
+    }
+
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    const secs = Math.floor((diff % (1000 * 60)) / 1000);
+
+    document.getElementById("cd-days").innerText = String(days).padStart(2,"0");
+    document.getElementById("cd-hours").innerText = String(hours).padStart(2,"0");
+    document.getElementById("cd-mins").innerText = String(mins).padStart(2,"0");
+    document.getElementById("cd-secs").innerText = String(secs).padStart(2,"0");
+  };
+
+  update();
+  countdownTimer = setInterval(update, 1000);
+};
+
+
+class Guest {
+  constructor(name) {
+    this.name = name;
+    this.isComing = true;
+    this.joinedAt = new Date().toLocaleTimeString("hi-IN");
+  }
+  getStatus() {
+    return this.isComing ? "✅ Aayega/Aayegi" : "❌ Nahi aayega";
+  }
+  getDisplayName() {
+    return `${this.name}`;
+  }
+}
+
+
+function launchConfetti() {
+  const colors = ["#ffd700","#ff6b6b","#7effa0","#a29bfe","#74b9ff","#fd79a8"];
+  for (let i = 0; i < 60; i++) {
+    const piece = document.createElement("div");
+    piece.className = "confetti-piece";
+    piece.style.left = Math.random() * 100 + "%";
+    piece.style.top = "0px";
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.animationDuration = (1.5 + Math.random() * 2) + "s";
+    piece.style.animationDelay = (Math.random() * 0.8) + "s";
+    document.getElementById("invite-root").appendChild(piece);
+    setTimeout(() => piece.remove(), 4000);
+  }
+}
+
+function updateGuestListDOM() {
+  const listDiv = document.getElementById("guest-list");
+  const box = document.getElementById("guest-list-box");
+
+  listDiv.innerHTML = "";
+
+
+  guestList.forEach(guest => {
+    const item = document.createElement("div");
+    item.className = "guest-item";
+    item.innerHTML = `<span class="guest-dot"></span><span>${guest.getDisplayName()}</span>`;
+    listDiv.appendChild(item);
+  });
+
+  box.style.display = guestList.length > 0 ? "block" : "none";
+}
+
+
+function handleRSVP() {
+  const nameInput = document.getElementById("name-input");
+  const statusEl = document.getElementById("status-msg");
+  const name = nameInput.value.trim();
+
+  if (!name) {
+    statusEl.style.color = "#ff7675";
+    statusEl.innerText = "first enter your name! 😅";
+    return;
+  }
+
+  
+  const alreadyIn = guestList.some(g => g.name.toLowerCase() === name.toLowerCase());
+
+  if (alreadyIn) {
+    statusEl.style.color = "#ffd700";
+    statusEl.innerText = `${name}, tum already list mein ho! 🎊`;
+    return;
+  }
+
+  if (!hasConfirmed || guestList.length > 0) {
+    hasConfirmed = true;
+
+   
+    const newGuest = new Guest(name);
+    guestList.push(newGuest);
+
+    statusEl.style.color = "#7effa0";
+    statusEl.innerText = ` ${name}! Milte hain party mein! 🥳`;
+
+    document.getElementById("greeting-text").innerText = `Hey ${name}! Tumhara intezaar rahega🎉`;
+
+    nameInput.value = "";
+    updateGuestListDOM();
+    launchConfetti();
+  }
+}
+
+
+function createSparkles() {
+  const root = document.getElementById("invite-root");
+  for (let i = 0; i < 25; i++) {
+    const s = document.createElement("div");
+    s.className = "sparkle";
+    s.style.left = Math.round(Math.random() * 100) + "%";
+    s.style.top = Math.round(Math.random() * 100) + "%";
+    s.style.animationDelay = (Math.random() * 2).toFixed(2) + "s";
+    s.style.animationDuration = (1.5 + Math.random() * 2).toFixed(2) + "s";
+    root.appendChild(s);
+  }
+}
+
+function formatDate(dateStr) {
+  const parts = dateStr.split(" ");
+  return parts.join(" • ");
+}
+
+async function fetchPartyConfig() {
+  try {
+   
+    const mockResponse = await new Promise((resolve) => {
+      setTimeout(() => {
+        resolve({
+          ok: true,
+          json: () => Promise.resolve({
+            host: "mahima",
+            confirmed: guestList.length
+          })
+        });
+      }, 800);
+    });
+
+    if (mockResponse.ok) {
+      const data = await mockResponse.json();
+      console.log("Party config loaded:", data);
+    }
+  } catch (error) {
+    console.log("Could not load config:", error);
+  }
+}
+
+
+fillPartyDetails();
+loadGuestFromURL();
+startCountdown(party.targetDate);
+createSparkles();
+fetchPartyConfig();
+</script>
